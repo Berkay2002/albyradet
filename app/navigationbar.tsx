@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, ChevronDown } from "lucide-react";
 import React from "react";
+import ThemeSwitch from "@/components/ui/ThemeSwitch";
 
 const navItems = [
   { name: "Hem", href: "/" },
@@ -75,6 +76,7 @@ export default function Navigation() {
               </Link>
             </Button>
           ))}
+          <ThemeSwitch />
         </nav>
 
         {/* Mobile & Tablet Navigation */}
@@ -117,6 +119,9 @@ export default function Navigation() {
                       </Link>
                     </Button>
                   ))}
+                </div>
+                <div className="p-4 border-t flex justify-end">
+                  <ThemeSwitch />
                 </div>
               </div>
             </SheetContent>

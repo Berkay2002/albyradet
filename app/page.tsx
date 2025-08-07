@@ -237,7 +237,7 @@ function HomePage() {
             </div>
             {/* Tagline */}
             <motion.h1 
-              className={`text-3xl md:text-5xl lg:text-6xl font-bold mb-8 ${isMobile ? 'text-4xl' : 'text-6xl'}`}
+              className={`text-3xl md:text-5xl lg:text-6xl font-bold mb-8 text-white ${isMobile ? 'text-4xl' : 'text-6xl'}`}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
@@ -279,8 +279,6 @@ function HomePage() {
       </section>
 
       <div className="h-8 md:h-16 w-full bg-gradient-to-b from-muted/50 via-alby-gray-darker to-background" />
-
-
 
       {/* Features Section */}
       <section className="py-16 md:py-24 bg-background">

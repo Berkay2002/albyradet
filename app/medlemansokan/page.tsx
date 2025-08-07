@@ -11,26 +11,41 @@ import { Typography } from "@/components/ui/typography";
 
 export default function Medlemsansokan() {
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
-  const [status, setStatus] = useState<null | "success" | "error">(null);
+  const [status, setStatus] = useState<null | "success" | "error" | "partial">(null);
   const [loading, setLoading] = useState(false);
+  const [submissionId, setSubmissionId] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string>("");
 
   const onSubmit = async (data: Record<string, any>) => {
     setLoading(true);
     setStatus(null);
     try {
-      const response = await fetch("/api/", {
+      const response = await fetch("/api/bli-medlem", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (response.ok) {
+      
+      const result = await response.json();
+      
+      if (response.status === 200) {
+        // Success
         setStatus("success");
+        setSubmissionId(result.submissionId);
+        reset();
+      } else if (response.status === 207) {
+        // Partial success (saved but email failed)
+        setStatus("partial");
+        setSubmissionId(result.submissionId);
         reset();
       } else {
+        // Error
         setStatus("error");
+        setErrorMessage(result.message || "Ett okänt fel uppstod");
       }
     } catch (error) {
       setStatus("error");
+      setErrorMessage("Nätverksfel. Kontrollera din internetanslutning.");
     } finally {
       setLoading(false);
     }
@@ -157,10 +172,29 @@ export default function Medlemsansokan() {
                 {loading ? "Skickar..." : "Skicka ansökan"}
               </Button>
               {status === "success" && (
-                <div className="mt-2 text-green-600 text-center font-medium text-base">Tack för din ansökan! Vi kommer att kontakta dig snart.</div>
+                <div className="mt-2 text-green-600 text-center font-medium text-base">
+                  <p>Tack för din ansökan! Vi kommer att kontakta dig snart.</p>
+                  {submissionId && (
+                    <p className="text-sm mt-1 text-muted-foreground">
+                      Referensnummer: {submissionId}
+                    </p>
+                  )}
+                </div>
+              )}
+              {status === "partial" && (
+                <div className="mt-2 text-orange-600 text-center font-medium text-base">
+                  <p>Din ansökan har sparats! Vi kommer att kontakta dig snart.</p>
+                  {submissionId && (
+                    <p className="text-sm mt-1 text-muted-foreground">
+                      Referensnummer: {submissionId}
+                    </p>
+                  )}
+                </div>
               )}
               {status === "error" && (
-                <div className="mt-2 text-destructive text-center font-medium text-base">Något gick fel. Försök igen senare.</div>
+                <div className="mt-2 text-destructive text-center font-medium text-base">
+                  <p>{errorMessage || "Något gick fel. Försök igen senare."}</p>
+                </div>
               )}
             </form>
           </CardContent>

@@ -70,11 +70,11 @@ export default function BliMedlem() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.4 }}
           >
-            <Link href="/medlemansokan" passHref legacyBehavior>
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground text-lg px-8 py-4 rounded-lg shadow flex items-center gap-2">
+            <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground text-lg px-8 py-4 rounded-lg shadow flex items-center gap-2">
+              <Link href="/medlemansokan">
                 Bli medlem nu <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </motion.div>
         </div>
       </section>
@@ -223,11 +223,11 @@ export default function BliMedlem() {
             </motion.li>
           </ol>
           <div className="flex justify-center items-center">
-            <Link href="/medlemansokan" passHref>
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground text-lg px-8 py-4 rounded-lg shadow flex items-center gap-2">
+            <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground text-lg px-8 py-4 rounded-lg shadow flex items-center gap-2">
+              <Link href="/medlemansokan">
                 Bli medlem nu <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
