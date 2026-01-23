@@ -36,7 +36,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.18.2",
     "express-async-handler": "^1.2.0",
-    "framer-motion": "^11.0.5",
+    "framer-motion": "^12.29.0",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.513.0",
     "mongodb": "^6.8.0",
