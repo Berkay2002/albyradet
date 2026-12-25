@@ -31,7 +31,7 @@ function validateAndSanitizeInput(data) {
   
   // Validate email
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!data.email || !emailRegex.test(data.email)) {
+  if (typeof data.email !== 'string' || data.email.length > 254 || !emailRegex.test(data.email)) {
     errors.push('Ogiltig e-postadress');
   }
   
@@ -73,8 +73,11 @@ export async function POST(req) {
     }
 
     // Parse and validate the request body
-    const rawData = await req.json();
-    const { errors, data } = validateAndSanitizeInput(rawData);
+    // The patterns below get very slow on long text, so one long request could stop the server.
+    const body = await req.text();
+    const { errors, data } = body.length > 20000
+      ? { errors: ['Texten är för lång'] }
+      : validateAndSanitizeInput(JSON.parse(body));
     
     if (errors.length > 0) {
       return new Response(JSON.stringify({ message: 'Valideringsfel', errors }), {
@@ -93,8 +96,6 @@ export async function POST(req) {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-
-    console.log('Using email:', process.env.STRATO_EMAIL);
     
     // Create a transporter with Nodemailer using Strato's SMTP settings
     const transporter = nodemailer.createTransport({
@@ -108,8 +109,6 @@ export async function POST(req) {
       },
       connectionTimeout: 20000, // 20 seconds
       socketTimeout: 30000, // 30 seconds
-      debug: true,
-      logger: true,
     });
     
     // Verify connection configuration
@@ -117,10 +116,9 @@ export async function POST(req) {
       await transporter.verify();
       console.log('Server is ready to take our messages');
     } catch (error) {
-      console.error('SMTP connection error:', error);
+      console.error('SMTP connection error:', error.code);
       return new Response(JSON.stringify({ 
-        message: 'Failed to connect to email server',
-        error: error.message 
+        message: 'Failed to connect to email server'
       }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' },
@@ -158,7 +156,7 @@ export async function POST(req) {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (error) {
-    console.error('Error sending email:', error);
+    console.error('Error sending email:', error.code);
     return new Response(JSON.stringify({ message: 'Misslyckades med att skicka ansökan' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },

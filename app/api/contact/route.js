@@ -31,12 +31,12 @@ function validateAndSanitizeInput(data) {
   
   // Validate email
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!data.email || !emailRegex.test(data.email)) {
+  if (typeof data.email !== 'string' || data.email.length > 254 || !emailRegex.test(data.email)) {
     errors.push('Ogiltig e-postadress');
   }
   
   // Validate message
-  if (!data.message || data.message.trim().length < 10) {
+  if (typeof data.message !== 'string' || data.message.trim().length < 10) {
     errors.push('Meddelandet måste vara minst 10 tecken');
   }
   
@@ -52,6 +52,9 @@ function validateAndSanitizeInput(data) {
   
   return { errors, data: sanitizedData };
 }
+
+// The visitor's text goes into an HTML mail.
+const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export async function POST(req) {
   try {
@@ -71,8 +74,11 @@ export async function POST(req) {
     }
 
     // Parse and validate the request body
-    const rawData = await req.json();
-    const { errors, data } = validateAndSanitizeInput(rawData);
+    // The patterns below get very slow on long text, so one long request could stop the server.
+    const body = await req.text();
+    const { errors, data } = body.length > 20000
+      ? { errors: ['Texten är för lång'] }
+      : validateAndSanitizeInput(JSON.parse(body));
     
     if (errors.length > 0) {
       return new Response(JSON.stringify({ message: 'Valideringsfel', errors }), {
@@ -91,8 +97,6 @@ export async function POST(req) {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-
-    console.log('Using email:', process.env.STRATO_EMAIL);
     
     const transporter = nodemailer.createTransport({
       host: 'smtp.strato.com',
@@ -105,8 +109,6 @@ export async function POST(req) {
       },
       connectionTimeout: 20000,
       socketTimeout: 30000,
-      debug: true,
-      logger: true,
     });
     
     // Verify connection configuration
@@ -114,10 +116,9 @@ export async function POST(req) {
       await transporter.verify();
       console.log('Server is ready to take our messages');
     } catch (error) {
-      console.error('SMTP connection error:', error);
+      console.error('SMTP connection error:', error.code);
       return new Response(JSON.stringify({ 
-        message: 'Failed to connect to email server',
-        error: error.message 
+        message: 'Failed to connect to email server'
       }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' },
@@ -138,11 +139,11 @@ export async function POST(req) {
         ${message}
       `,
       html: `
-        <h2>Nytt kontaktmeddelande från ${name}</h2>
-        <p><strong>E-post:</strong> ${email}</p>
-        <p><strong>Telefon:</strong> ${phone || 'Inte angivet'}</p>
+        <h2>Nytt kontaktmeddelande från ${escapeHtml(name)}</h2>
+        <p><strong>E-post:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Telefon:</strong> ${escapeHtml(String(phone || 'Inte angivet'))}</p>
         <p><strong>Meddelande:</strong></p>
-        <p>${message.replace(/\n/g, '<br>')}</p>
+        <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
       `,
     };
 
@@ -155,10 +156,9 @@ export async function POST(req) {
     });
 
   } catch (error) {
-    console.error('Error sending contact form:', error);
+    console.error('Error sending contact form:', error.code);
     return new Response(JSON.stringify({ 
-      message: 'Misslyckades med att skicka meddelandet',
-      error: error.message 
+      message: 'Misslyckades med att skicka meddelandet'
     }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
