@@ -31,7 +31,7 @@ function validateAndSanitizeInput(data) {
   
   // Validate email
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (typeof data.email !== 'string' || !emailRegex.test(data.email)) {
+  if (typeof data.email !== 'string' || data.email.length > 254 || !emailRegex.test(data.email)) {
     errors.push('Ogiltig e-postadress');
   }
   
@@ -73,8 +73,11 @@ export async function POST(req) {
     }
 
     // Parse and validate the request body
-    const rawData = await req.json();
-    const { errors, data } = validateAndSanitizeInput(rawData);
+    // The patterns below get very slow on long text, so one long request could stop the server.
+    const body = await req.text();
+    const { errors, data } = body.length > 20000
+      ? { errors: ['Texten är för lång'] }
+      : validateAndSanitizeInput(JSON.parse(body));
     
     if (errors.length > 0) {
       return new Response(JSON.stringify({ message: 'Valideringsfel', errors }), {

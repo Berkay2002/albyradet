@@ -101,9 +101,6 @@ NODE_ENV=development
 ```bash
 # Starta Next.js utvecklingsserver
 npm run dev
-
-# Starta Express backend (i separat terminal)
-npm run server
 ```
 
 Applikationen kommer att vara tillgänglig på [http://localhost:3000](http://localhost:3000)
@@ -115,7 +112,6 @@ npm run dev          # Starta utvecklingsserver
 npm run build        # Bygg för produktion
 npm start            # Starta produktionsserver
 npm run lint         # Kör ESLint
-npm run server       # Starta Express backend server
 
 # Utility scripts för bildhantering
 npm run convert-images      # Konvertera bilder
